@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<!-- saved from url=(0087)file:///C:/Users/Lenovo-pc/Desktop/Java%E5%AE%9E%E8%AE%AD/Java-training/demo2.html#home -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>互助环 LoopShare｜首页</title>
+<style>
+:root{--blue:#3478f6;--ink:#1d2a42;--muted:#7d8ca5;--line:#e7edf5;--bg:#f6f9fd}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;color:var(--ink)}
+.global-header{background:#fff;border-bottom:1px solid #edf0f5;position:relative;z-index:10;box-shadow:0 4px 18px rgba(40,73,116,.035)}
+.header-inner{min-height:92px;max-width:1700px;margin:auto;padding:0 40px;display:flex;align-items:center;gap:42px}
+.brand{display:flex;align-items:center;gap:12px;cursor:pointer;flex-shrink:0}
+.brand-mark{height:50px;width:50px;border-radius:15px;background:#3478f6;color:white;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:600;box-shadow:0 8px 20px #3478f62b}
+.brand-text b{display:block;font-size:26px;line-height:1.12}.brand-text small{display:block;color:#9aaac5;font-size:12px;letter-spacing:.5px;margin-top:4px;white-space:nowrap}
+.top-links{display:flex;align-items:center;gap:32px;align-self:stretch}
+.top-links button,.sub-links button{appearance:none;border:0;background:none;position:relative;font:700 17px "Microsoft YaHei",sans-serif;color:#687992;cursor:pointer;white-space:nowrap;padding:0}
+.top-links button.active{color:var(--blue)}.top-links button.active:after{display:none}
+.top-links button:hover,.sub-links button:hover{color:var(--blue)}
+.admin-entry{border:1px solid #d1e1ff;background:#f1f7ff;color:#3478f6;border-radius:11px;padding:11px 13px;font-weight:700;cursor:pointer;white-space:nowrap}.header-actions{margin-left:auto;display:flex;gap:14px;align-items:center;white-space:nowrap}
+.icon-btn{width:45px;height:45px;background:#f1f5fb;border:0;border-radius:50%;font-size:24px;color:#94a5c0;cursor:pointer}
+.publish{border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;font-size:15px;padding:13px 20px;cursor:pointer}
+.user{display:flex;align-items:center;gap:12px;border:0;background:none;font-size:17px;font-weight:700;color:var(--ink);cursor:pointer}
+.avatar{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;font-size:24px;background:linear-gradient(130deg,#b3d4ff,#e2efff)}
+.sub-nav{background:#fff;border-bottom:1px solid #e8edf6;display:none}.sub-nav.show{display:block}
+.sub-inner{max-width:1700px;min-height:62px;padding:0 40px;margin:auto;display:flex;align-items:center;gap:42px}
+.sub-links{display:flex;align-items:center;gap:35px}.sub-links button{font-size:17px}.sub-links button.active{color:var(--blue)}.sub-hint{font-size:12px;margin-left:auto;color:#9aa7bc}
+.shell{width:100%;margin:auto}.view-frame{display:none;width:100%;border:0;min-height:660px;overflow:hidden;background:#f6f9fd}.view-frame.on{display:block}
+.notice{max-width:1200px;margin:0 auto;display:none}.notice a{color:#3478f6}
+@media(max-width:1150px){.header-inner{gap:18px;padding:0 18px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}.top-links{gap:18px;min-height:45px}.top-links button{font-size:14px}.top-links button.active:after{display:none}.header-actions{margin-left:0}.brand-text b{font-size:21px}.sub-inner{padding:0 18px}.sub-links{gap:20px}}
+@media(max-width:700px){.header-actions{gap:6px}.header-inner{gap:12px}.brand-mark{height:38px;width:38px;font-size:28px}.brand-text small{display:none}.top-links{overflow-x:auto;width:100%}.user{font-size:13px}.avatar{width:36px;height:36px}.publish{font-size:13px;padding:10px}.sub-links{overflow-x:auto;width:100%}.sub-hint{display:none}}
+@media print{.global-header{position:static}.view-frame{border:0}}
+</style></head><body>
+<header class="global-header">
+<div class="header-inner">
+  <div class="brand" onclick="navigate('home')"><span class="brand-mark">↻</span><span class="brand-text"><b>互助环</b><small>LOOPSHARE · 校园互助社区</small></span></div>
+  <nav class="top-links" id="topLinks">
+    <button data-top="home" onclick="navigate('home')" class="active">首页</button>
+    <button data-top="market" onclick="navigate('market')">闲置广场</button>
+    <button data-top="skill" onclick="navigate('skill')">技能互助</button>
+    <button data-top="rental" onclick="navigate('rental')">租赁借用</button>
+    <button data-top="donation" onclick="navigate('donation')">公益快捐</button>
+    <button data-top="event" onclick="navigate('event')">换物集市</button>
+  </nav>
+  <div class="header-actions">
+    <button class="icon-btn" title="消息通知" onclick="navigate('message')">♧</button>
+    <button class="publish" onclick="navigate('publish')">＋ 发布闲置</button>
+    <button class="user" onclick="openAccount()" title="登录后进入个人中心，未登录先进入模拟登录"><span class="avatar">👩🏻‍🎓</span><span id="accountLabel">校园用户</span></button><button id="switchRole" class="admin-entry" style="display:none" onclick="demoLoggedIn=false;demoRole='student';document.getElementById('accountLabel').textContent='校园用户';navigate('login')">退出登录</button>
+  </div>
+</div>
+<nav class="sub-nav" id="marketSub">
+ <div class="sub-inner"><div class="sub-links">
+  <button data-sub="market" onclick="navigate('market')">闲置广场</button>
+  <button data-sub="apply" onclick="navigate('apply')">交换申请</button>
+  <button data-sub="orders" onclick="navigate('orders')">我的流转</button>
+  <button data-sub="appointment" onclick="navigate('appointment')">面交核销</button>
+ </div><span class="sub-hint">校园互助 · 发布—申请—预约—核销</span></div>
+</nav>
+</header>
+<main class="shell"><iframe title="首页与物品展示" class="view-frame on" id="frame0" scrolling="no"></iframe><iframe title="闲置流转" class="view-frame" id="frame1" scrolling="no"></iframe><iframe title="校园互助其他功能" class="view-frame" id="frame2" scrolling="no"></iframe><iframe title="管理员及公益机构工作台" class="view-frame" id="frame3" scrolling="no"></iframe></main>
+<script src="pages.js"></script>
+<script>
+const frames=[0,1,2,3].map(i=>document.getElementById('frame'+i));
+let ready=[false,false,false,false],activeRoute='home',changing=false,demoLoggedIn=false,demoRole='student';
+function openAccount(){navigate(demoLoggedIn?'profile':'login');}
+const map={
+ home:[0,'home','home'],detail:[0,'detail','home'],publish:[0,'publish','home'],
+ login:[1,'login','login'],market:[1,'market','market'],apply:[1,'apply','market'],orders:[1,'orders','market'], 'order-detail':[1,'order-detail','market'],appointment:[1,'appointment','market'],
+ skill:[2,'skill','skill'],rental:[2,'rental','rental'],donation:[2,'donation','donation'],event:[2,'market','event'],message:[2,'message','message'],profile:[2,'profile','login'],credit:[2,'credit','login'],feedback:[2,'feedback','login'],dashboard:[3,'dashboard','admin'],review:[3,'review','admin'],charity:[3,'charity','admin']
+};
+const localToGlobal=[{'home':'home','detail':'detail','publish':'publish'},{'login':'login','market':'market','apply':'apply','orders':'orders','order-detail':'order-detail','appointment':'appointment'},{'skill':'skill','rental':'rental','donation':'donation','market':'event','message':'message','profile':'profile','credit':'credit','feedback':'feedback'},{'dashboard':'dashboard','review':'review','charity':'charity'}];
+const marketRoutes=new Set(['market','apply','orders','order-detail','appointment']);
+function paint(route){
+  activeRoute=route;const [src,inner,group]=map[route]||map.home;document.querySelector('.global-header').style.display=src===3?'none':'';document.getElementById('switchRole').style.display=demoLoggedIn&&demoRole==='student'&&route==='profile'?'':'none';
+  frames.forEach((el,i)=>el.classList.toggle('on',i===src));
+  document.getElementById('marketSub').classList.toggle('show',marketRoutes.has(route));
+  document.querySelectorAll('[data-top]').forEach(b=>b.classList.toggle('active',b.dataset.top===group));
+  document.querySelectorAll('[data-sub]').forEach(b=>b.classList.toggle('active',b.dataset.sub===(route==='order-detail'?'orders':route)));
+  document.title='互助环 LoopShare｜'+({home:'首页',detail:'物品详情',publish:'发布闲置',login:'登录注册与校园认证',market:'闲置广场',apply:'交换申请',orders:'我的流转',appointment:'面交核销',skill:'技能互助',rental:'租赁借用',donation:'公益快捐',event:'换物集市',message:'消息中心',profile:'个人中心',dashboard:'管理员数据看板',review:'后台审核与日志',charity:'公益机构工作台'}[route]||'UI 演示');
+}
+function navigate(route,opts={}){
+ if(!map[route]) route='home';if(['dashboard','review','charity'].includes(route)&&(!demoLoggedIn||(route==='charity'?demoRole!=='charity':demoRole!=='admin')))route='login';
+ paint(route);
+ const [src,inner]=map[route];
+ if(ready[src]){
+  changing=true;
+  try{const f=frames[src].contentWindow; if(src===0)f.showPage(inner);else {if(src===3)f.setRole(demoRole);f.go(inner);}}catch(e){console.warn('页面切换失败',e)}
+  changing=false;
+ }
+ if(!opts.silent){history.replaceState(null,'','#'+route);window.scrollTo({top:0,behavior:'instant'});}
+}
+window.addEventListener('message',function(event){
+ const d=event.data;if(!d||typeof d!=='object'||typeof d.kind!=='string'||!d.kind.startsWith('loopshare:'))return;
+ if(![0,1,2,3].includes(d.source)||event.source!==frames[d.source].contentWindow)return;
+ if(d.kind==='loopshare:open'&&d.source===0&&d.route==='event'){navigate('event');return;}
+ if(d.kind==='loopshare:demo-login'&&d.source===1){demoLoggedIn=true;demoRole=['student','charity','admin'].includes(d.role)?d.role:'student';document.getElementById('accountLabel').textContent='个人中心';navigate(({student:'profile',charity:'charity',admin:'dashboard'})[demoRole]);return;}
+ if(d.kind==='loopshare:logout'&&d.source===3){demoLoggedIn=false;demoRole='student';document.getElementById('accountLabel').textContent='校园用户';navigate('login');return;}
+ if(d.kind==='loopshare:ready'){ready[d.source]=true;const r=map[activeRoute];if(r[0]===d.source)navigate(activeRoute,{silent:true});}
+ if(d.kind==='loopshare:height'){let h=Math.max(650,Math.min(20000,Number(d.height)||650));frames[d.source].style.height=h+'px';}
+ if(d.kind==='loopshare:route'&&!changing){let route=localToGlobal[d.source][d.page];if(route&&map[activeRoute][0]===d.source&&(d.source!==3||(demoLoggedIn&&(demoRole==='admin'&&route!=='charity'||demoRole==='charity'&&route==='charity')))){paint(route);history.replaceState(null,'','#'+route);window.scrollTo({top:0,behavior:'instant'});}}
+});
+frames.forEach((f,i)=>{f.srcdoc=embeddedSources[i]});
+const start=location.hash.replace('#','');navigate(map[start]?start:'home');
+window.addEventListener('hashchange',()=>{const r=location.hash.slice(1);if(map[r])navigate(r)});
+</script></body></html>

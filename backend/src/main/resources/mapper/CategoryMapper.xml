@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.loop.mapper.CategoryMapper">
+
+    <!-- 显式映射：column -> property，不依赖隐式驼峰 -->
+    <resultMap id="BaseResultMap" type="com.csu.loop.entity.Category">
+        <id column="id" property="id"/>
+        <result column="category_name" property="categoryName"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="sort_no" property="sortNo"/>
+        <result column="is_show" property="isShow"/>
+    </resultMap>
+
+    <!-- 显式列清单，禁止 select * -->
+    <sql id="Base_Column_List">
+        `id`, `category_name`, `parent_id`, `sort_no`, `is_show`
+    </sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `category`
+        WHERE `id` = #{id}
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `category`
+        <where>
+            <if test="categoryName != null and categoryName != ''">AND `category_name` = #{categoryName}</if>
+            <if test="parentId != null">AND `parent_id` = #{parentId}</if>
+            <if test="sortNo != null">AND `sort_no` = #{sortNo}</if>
+            <if test="isShow != null">AND `is_show` = #{isShow}</if>
+        </where>
+    </select>
+
+    <insert id="insert" parameterType="com.csu.loop.entity.Category"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `category` (
+            `category_name`, `parent_id`, `sort_no`, `is_show`
+        ) VALUES (
+            #{categoryName}, #{parentId}, #{sortNo}, #{isShow}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.loop.entity.Category">
+        UPDATE `category`
+        <set>
+            <if test="categoryName != null">`category_name` = #{categoryName},</if>
+            <if test="parentId != null">`parent_id` = #{parentId},</if>
+            <if test="sortNo != null">`sort_no` = #{sortNo},</if>
+            <if test="isShow != null">`is_show` = #{isShow},</if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `category` WHERE `id` = #{id}
+    </delete>
+
+</mapper>

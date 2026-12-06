@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.loop.mapper.ExchangeOrderMapper">
+
+    <!-- 显式映射：column -> property，不依赖隐式驼峰 -->
+    <resultMap id="BaseResultMap" type="com.csu.loop.entity.ExchangeOrder">
+        <id column="id" property="id"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="item_id" property="itemId"/>
+        <result column="from_user_id" property="fromUserId"/>
+        <result column="to_user_id" property="toUserId"/>
+        <result column="trade_mode" property="tradeMode"/>
+        <result column="offer_item_id" property="offerItemId"/>
+        <result column="order_status" property="orderStatus"/>
+        <result column="rent_days" property="rentDays"/>
+        <result column="rent_total" property="rentTotal"/>
+        <result column="damage_fee" property="damageFee"/>
+        <result column="appoint_time" property="appointTime"/>
+        <result column="appoint_place" property="appointPlace"/>
+        <result column="verify_code" property="verifyCode"/>
+        <result column="finish_time" property="finishTime"/>
+        <result column="close_reason" property="closeReason"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 显式列清单，禁止 select * -->
+    <sql id="Base_Column_List">
+        `id`, `order_no`, `item_id`, `from_user_id`, `to_user_id`, `trade_mode`, `offer_item_id`, `order_status`, `rent_days`, `rent_total`, `damage_fee`, `appoint_time`, `appoint_place`, `verify_code`, `finish_time`, `close_reason`, `create_time`, `update_time`
+    </sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `exchange_order`
+        WHERE `id` = #{id}
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `exchange_order`
+        <where>
+            <if test="orderNo != null and orderNo != ''">AND `order_no` = #{orderNo}</if>
+            <if test="itemId != null">AND `item_id` = #{itemId}</if>
+            <if test="fromUserId != null">AND `from_user_id` = #{fromUserId}</if>
+            <if test="toUserId != null">AND `to_user_id` = #{toUserId}</if>
+            <if test="tradeMode != null and tradeMode != ''">AND `trade_mode` = #{tradeMode}</if>
+            <if test="offerItemId != null">AND `offer_item_id` = #{offerItemId}</if>
+            <if test="orderStatus != null">AND `order_status` = #{orderStatus}</if>
+            <if test="rentDays != null">AND `rent_days` = #{rentDays}</if>
+            <if test="rentTotal != null">AND `rent_total` = #{rentTotal}</if>
+            <if test="damageFee != null">AND `damage_fee` = #{damageFee}</if>
+            <if test="appointTime != null">AND `appoint_time` = #{appointTime}</if>
+            <if test="appointPlace != null and appointPlace != ''">AND `appoint_place` = #{appointPlace}</if>
+            <if test="verifyCode != null and verifyCode != ''">AND `verify_code` = #{verifyCode}</if>
+            <if test="finishTime != null">AND `finish_time` = #{finishTime}</if>
+            <if test="closeReason != null and closeReason != ''">AND `close_reason` = #{closeReason}</if>
+            <if test="createTime != null">AND `create_time` = #{createTime}</if>
+            <if test="updateTime != null">AND `update_time` = #{updateTime}</if>
+        </where>
+    </select>
+
+    <insert id="insert" parameterType="com.csu.loop.entity.ExchangeOrder"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `exchange_order` (
+            `order_no`, `item_id`, `from_user_id`, `to_user_id`, `trade_mode`, `offer_item_id`, `order_status`, `rent_days`, `rent_total`, `damage_fee`, `appoint_time`, `appoint_place`, `verify_code`, `finish_time`, `close_reason`, `create_time`, `update_time`
+        ) VALUES (
+            #{orderNo}, #{itemId}, #{fromUserId}, #{toUserId}, #{tradeMode}, #{offerItemId}, #{orderStatus}, #{rentDays}, #{rentTotal}, #{damageFee}, #{appointTime}, #{appointPlace}, #{verifyCode}, #{finishTime}, #{closeReason}, #{createTime}, #{updateTime}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.loop.entity.ExchangeOrder">
+        UPDATE `exchange_order`
+        <set>
+            <if test="orderNo != null">`order_no` = #{orderNo},</if>
+            <if test="itemId != null">`item_id` = #{itemId},</if>
+            <if test="fromUserId != null">`from_user_id` = #{fromUserId},</if>
+            <if test="toUserId != null">`to_user_id` = #{toUserId},</if>
+            <if test="tradeMode != null">`trade_mode` = #{tradeMode},</if>
+            <if test="offerItemId != null">`offer_item_id` = #{offerItemId},</if>
+            <if test="orderStatus != null">`order_status` = #{orderStatus},</if>
+            <if test="rentDays != null">`rent_days` = #{rentDays},</if>
+            <if test="rentTotal != null">`rent_total` = #{rentTotal},</if>
+            <if test="damageFee != null">`damage_fee` = #{damageFee},</if>
+            <if test="appointTime != null">`appoint_time` = #{appointTime},</if>
+            <if test="appointPlace != null">`appoint_place` = #{appointPlace},</if>
+            <if test="verifyCode != null">`verify_code` = #{verifyCode},</if>
+            <if test="finishTime != null">`finish_time` = #{finishTime},</if>
+            <if test="closeReason != null">`close_reason` = #{closeReason},</if>
+            <if test="createTime != null">`create_time` = #{createTime},</if>
+            <if test="updateTime != null">`update_time` = #{updateTime},</if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `exchange_order` WHERE `id` = #{id}
+    </delete>
+
+    <!-- 条件更新：from 不匹配则影响 0 行，防并发与越级流转 -->
+    <update id="updateStatus">
+        UPDATE `exchange_order`
+        SET `order_status` = #{to}
+        WHERE `id` = #{id}
+          AND `order_status` = #{from}
+    </update>
+
+    <!-- 超时待确认单：status=0 且创建时间早于阈值 -->
+    <select id="selectTimeout" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `exchange_order`
+        WHERE `order_status` = 0
+          AND `create_time` &lt; #{before}
+    </select>
+
+</mapper>

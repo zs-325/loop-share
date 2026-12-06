@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.loop.mapper.CreditLogMapper">
+
+    <!-- 显式映射：column -> property，不依赖隐式驼峰 -->
+    <resultMap id="BaseResultMap" type="com.csu.loop.entity.CreditLog">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="change_value" property="changeValue"/>
+        <result column="reason_type" property="reasonType"/>
+        <result column="ref_id" property="refId"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 显式列清单，禁止 select * -->
+    <sql id="Base_Column_List">
+        `id`, `user_id`, `change_value`, `reason_type`, `ref_id`, `remark`, `create_time`
+    </sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `credit_log`
+        WHERE `id` = #{id}
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `credit_log`
+        <where>
+            <if test="userId != null">AND `user_id` = #{userId}</if>
+            <if test="changeValue != null">AND `change_value` = #{changeValue}</if>
+            <if test="reasonType != null and reasonType != ''">AND `reason_type` = #{reasonType}</if>
+            <if test="refId != null">AND `ref_id` = #{refId}</if>
+            <if test="remark != null and remark != ''">AND `remark` = #{remark}</if>
+            <if test="createTime != null">AND `create_time` = #{createTime}</if>
+        </where>
+    </select>
+
+    <insert id="insert" parameterType="com.csu.loop.entity.CreditLog"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `credit_log` (
+            `user_id`, `change_value`, `reason_type`, `ref_id`, `remark`, `create_time`
+        ) VALUES (
+            #{userId}, #{changeValue}, #{reasonType}, #{refId}, #{remark}, #{createTime}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.loop.entity.CreditLog">
+        UPDATE `credit_log`
+        <set>
+            <if test="userId != null">`user_id` = #{userId},</if>
+            <if test="changeValue != null">`change_value` = #{changeValue},</if>
+            <if test="reasonType != null">`reason_type` = #{reasonType},</if>
+            <if test="refId != null">`ref_id` = #{refId},</if>
+            <if test="remark != null">`remark` = #{remark},</if>
+            <if test="createTime != null">`create_time` = #{createTime},</if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `credit_log` WHERE `id` = #{id}
+    </delete>
+
+</mapper>

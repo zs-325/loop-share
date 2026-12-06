@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.loop.mapper.ActivityMapper">
+
+    <!-- 显式映射：column -> property，不依赖隐式驼峰 -->
+    <resultMap id="BaseResultMap" type="com.csu.loop.entity.Activity">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="cover_url" property="coverUrl"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="place" property="place"/>
+        <result column="campus" property="campus"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="quota" property="quota"/>
+        <result column="join_count" property="joinCount"/>
+        <result column="item_count" property="itemCount"/>
+        <result column="deal_count" property="dealCount"/>
+        <result column="publisher_id" property="publisherId"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 显式列清单，禁止 select * -->
+    <sql id="Base_Column_List">
+        `id`, `title`, `content`, `cover_url`, `start_time`, `end_time`, `place`, `campus`, `category_id`, `quota`, `join_count`, `item_count`, `deal_count`, `publisher_id`, `status`, `create_time`, `update_time`
+    </sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `activity`
+        WHERE `id` = #{id}
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `activity`
+        <where>
+            <if test="title != null and title != ''">AND `title` = #{title}</if>
+            <if test="content != null and content != ''">AND `content` = #{content}</if>
+            <if test="coverUrl != null and coverUrl != ''">AND `cover_url` = #{coverUrl}</if>
+            <if test="startTime != null">AND `start_time` = #{startTime}</if>
+            <if test="endTime != null">AND `end_time` = #{endTime}</if>
+            <if test="place != null and place != ''">AND `place` = #{place}</if>
+            <if test="campus != null and campus != ''">AND `campus` = #{campus}</if>
+            <if test="categoryId != null">AND `category_id` = #{categoryId}</if>
+            <if test="quota != null">AND `quota` = #{quota}</if>
+            <if test="joinCount != null">AND `join_count` = #{joinCount}</if>
+            <if test="itemCount != null">AND `item_count` = #{itemCount}</if>
+            <if test="dealCount != null">AND `deal_count` = #{dealCount}</if>
+            <if test="publisherId != null">AND `publisher_id` = #{publisherId}</if>
+            <if test="status != null">AND `status` = #{status}</if>
+            <if test="createTime != null">AND `create_time` = #{createTime}</if>
+            <if test="updateTime != null">AND `update_time` = #{updateTime}</if>
+        </where>
+    </select>
+
+    <insert id="insert" parameterType="com.csu.loop.entity.Activity"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `activity` (
+            `title`, `content`, `cover_url`, `start_time`, `end_time`, `place`, `campus`, `category_id`, `quota`, `join_count`, `item_count`, `deal_count`, `publisher_id`, `status`, `create_time`, `update_time`
+        ) VALUES (
+            #{title}, #{content}, #{coverUrl}, #{startTime}, #{endTime}, #{place}, #{campus}, #{categoryId}, #{quota}, #{joinCount}, #{itemCount}, #{dealCount}, #{publisherId}, #{status}, #{createTime}, #{updateTime}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.loop.entity.Activity">
+        UPDATE `activity`
+        <set>
+            <if test="title != null">`title` = #{title},</if>
+            <if test="content != null">`content` = #{content},</if>
+            <if test="coverUrl != null">`cover_url` = #{coverUrl},</if>
+            <if test="startTime != null">`start_time` = #{startTime},</if>
+            <if test="endTime != null">`end_time` = #{endTime},</if>
+            <if test="place != null">`place` = #{place},</if>
+            <if test="campus != null">`campus` = #{campus},</if>
+            <if test="categoryId != null">`category_id` = #{categoryId},</if>
+            <if test="quota != null">`quota` = #{quota},</if>
+            <if test="joinCount != null">`join_count` = #{joinCount},</if>
+            <if test="itemCount != null">`item_count` = #{itemCount},</if>
+            <if test="dealCount != null">`deal_count` = #{dealCount},</if>
+            <if test="publisherId != null">`publisher_id` = #{publisherId},</if>
+            <if test="status != null">`status` = #{status},</if>
+            <if test="createTime != null">`create_time` = #{createTime},</if>
+            <if test="updateTime != null">`update_time` = #{updateTime},</if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `activity` WHERE `id` = #{id}
+    </delete>
+
+</mapper>

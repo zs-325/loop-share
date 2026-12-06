@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.loop.mapper.UserMapper">
+
+    <!-- 显式映射：column -> property，不依赖隐式驼峰 -->
+    <resultMap id="BaseResultMap" type="com.csu.loop.entity.User">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="real_name" property="realName"/>
+        <result column="role" property="role"/>
+        <result column="student_no" property="studentNo"/>
+        <result column="college" property="college"/>
+        <result column="campus" property="campus"/>
+        <result column="credit_score" property="creditScore"/>
+        <result column="auth_status" property="authStatus"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 显式列清单，禁止 select * -->
+    <sql id="Base_Column_List">
+        `id`, `username`, `password`, `real_name`, `role`, `student_no`, `college`, `campus`, `credit_score`, `auth_status`, `status`, `create_time`, `update_time`
+    </sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `user`
+        WHERE `id` = #{id}
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `user`
+        <where>
+            <if test="username != null and username != ''">AND `username` = #{username}</if>
+            <if test="password != null and password != ''">AND `password` = #{password}</if>
+            <if test="realName != null and realName != ''">AND `real_name` = #{realName}</if>
+            <if test="role != null and role != ''">AND `role` = #{role}</if>
+            <if test="studentNo != null and studentNo != ''">AND `student_no` = #{studentNo}</if>
+            <if test="college != null and college != ''">AND `college` = #{college}</if>
+            <if test="campus != null and campus != ''">AND `campus` = #{campus}</if>
+            <if test="creditScore != null">AND `credit_score` = #{creditScore}</if>
+            <if test="authStatus != null">AND `auth_status` = #{authStatus}</if>
+            <if test="status != null">AND `status` = #{status}</if>
+            <if test="createTime != null">AND `create_time` = #{createTime}</if>
+            <if test="updateTime != null">AND `update_time` = #{updateTime}</if>
+        </where>
+    </select>
+
+    <insert id="insert" parameterType="com.csu.loop.entity.User"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `user` (
+            `username`, `password`, `real_name`, `role`, `student_no`, `college`, `campus`, `credit_score`, `auth_status`, `status`, `create_time`, `update_time`
+        ) VALUES (
+            #{username}, #{password}, #{realName}, #{role}, #{studentNo}, #{college}, #{campus}, #{creditScore}, #{authStatus}, #{status}, #{createTime}, #{updateTime}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.loop.entity.User">
+        UPDATE `user`
+        <set>
+            <if test="username != null">`username` = #{username},</if>
+            <if test="password != null">`password` = #{password},</if>
+            <if test="realName != null">`real_name` = #{realName},</if>
+            <if test="role != null">`role` = #{role},</if>
+            <if test="studentNo != null">`student_no` = #{studentNo},</if>
+            <if test="college != null">`college` = #{college},</if>
+            <if test="campus != null">`campus` = #{campus},</if>
+            <if test="creditScore != null">`credit_score` = #{creditScore},</if>
+            <if test="authStatus != null">`auth_status` = #{authStatus},</if>
+            <if test="status != null">`status` = #{status},</if>
+            <if test="createTime != null">`create_time` = #{createTime},</if>
+            <if test="updateTime != null">`update_time` = #{updateTime},</if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `user` WHERE `id` = #{id}
+    </delete>
+
+</mapper>

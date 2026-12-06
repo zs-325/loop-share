@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.loop.mapper.DonationMapper">
+
+    <!-- 显式映射：column -> property，不依赖隐式驼峰 -->
+    <resultMap id="BaseResultMap" type="com.csu.loop.entity.Donation">
+        <id column="id" property="id"/>
+        <result column="item_id" property="itemId"/>
+        <result column="donor_id" property="donorId"/>
+        <result column="club_id" property="clubId"/>
+        <result column="audit_status" property="auditStatus"/>
+        <result column="audit_user" property="auditUser"/>
+        <result column="audit_time" property="auditTime"/>
+        <result column="audit_remark" property="auditRemark"/>
+        <result column="certificate_no" property="certificateNo"/>
+        <result column="claim_status" property="claimStatus"/>
+        <result column="claimer_id" property="claimerId"/>
+        <result column="claim_time" property="claimTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 显式列清单，禁止 select * -->
+    <sql id="Base_Column_List">
+        `id`, `item_id`, `donor_id`, `club_id`, `audit_status`, `audit_user`, `audit_time`, `audit_remark`, `certificate_no`, `claim_status`, `claimer_id`, `claim_time`, `create_time`, `update_time`
+    </sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `donation`
+        WHERE `id` = #{id}
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `donation`
+        <where>
+            <if test="itemId != null">AND `item_id` = #{itemId}</if>
+            <if test="donorId != null">AND `donor_id` = #{donorId}</if>
+            <if test="clubId != null">AND `club_id` = #{clubId}</if>
+            <if test="auditStatus != null">AND `audit_status` = #{auditStatus}</if>
+            <if test="auditUser != null and auditUser != ''">AND `audit_user` = #{auditUser}</if>
+            <if test="auditTime != null">AND `audit_time` = #{auditTime}</if>
+            <if test="auditRemark != null and auditRemark != ''">AND `audit_remark` = #{auditRemark}</if>
+            <if test="certificateNo != null and certificateNo != ''">AND `certificate_no` = #{certificateNo}</if>
+            <if test="claimStatus != null">AND `claim_status` = #{claimStatus}</if>
+            <if test="claimerId != null">AND `claimer_id` = #{claimerId}</if>
+            <if test="claimTime != null">AND `claim_time` = #{claimTime}</if>
+            <if test="createTime != null">AND `create_time` = #{createTime}</if>
+            <if test="updateTime != null">AND `update_time` = #{updateTime}</if>
+        </where>
+    </select>
+
+    <insert id="insert" parameterType="com.csu.loop.entity.Donation"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `donation` (
+            `item_id`, `donor_id`, `club_id`, `audit_status`, `audit_user`, `audit_time`, `audit_remark`, `certificate_no`, `claim_status`, `claimer_id`, `claim_time`, `create_time`, `update_time`
+        ) VALUES (
+            #{itemId}, #{donorId}, #{clubId}, #{auditStatus}, #{auditUser}, #{auditTime}, #{auditRemark}, #{certificateNo}, #{claimStatus}, #{claimerId}, #{claimTime}, #{createTime}, #{updateTime}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.loop.entity.Donation">
+        UPDATE `donation`
+        <set>
+            <if test="itemId != null">`item_id` = #{itemId},</if>
+            <if test="donorId != null">`donor_id` = #{donorId},</if>
+            <if test="clubId != null">`club_id` = #{clubId},</if>
+            <if test="auditStatus != null">`audit_status` = #{auditStatus},</if>
+            <if test="auditUser != null">`audit_user` = #{auditUser},</if>
+            <if test="auditTime != null">`audit_time` = #{auditTime},</if>
+            <if test="auditRemark != null">`audit_remark` = #{auditRemark},</if>
+            <if test="certificateNo != null">`certificate_no` = #{certificateNo},</if>
+            <if test="claimStatus != null">`claim_status` = #{claimStatus},</if>
+            <if test="claimerId != null">`claimer_id` = #{claimerId},</if>
+            <if test="claimTime != null">`claim_time` = #{claimTime},</if>
+            <if test="createTime != null">`create_time` = #{createTime},</if>
+            <if test="updateTime != null">`update_time` = #{updateTime},</if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `donation` WHERE `id` = #{id}
+    </delete>
+
+    <!-- 审核条件更新：仅待审核（audit_status=0）可审，0 行表示已被他人审核 -->
+    <update id="updateAudit" parameterType="com.csu.loop.entity.Donation">
+        UPDATE `donation`
+        SET `audit_status` = #{auditStatus},
+            `audit_user` = #{auditUser},
+            `audit_time` = #{auditTime},
+            `audit_remark` = #{auditRemark},
+            `certificate_no` = #{certificateNo},
+            `claim_status` = #{claimStatus}
+        WHERE `id` = #{id}
+          AND `audit_status` = 0
+    </update>
+
+    <!-- 领取条件更新：仅已通过且待领取（audit_status=1 且 claim_status=0）可领，0 行表示已被抢先 -->
+    <update id="updateClaim">
+        UPDATE `donation`
+        SET `claim_status` = 1,
+            `claimer_id` = #{claimerId},
+            `claim_time` = #{claimTime}
+        WHERE `id` = #{id}
+          AND `audit_status` = 1
+          AND `claim_status` = 0
+    </update>
+
+    <!-- 出参显式映射：donation 主体 + 联表补充的物品/人名 -->
+    <resultMap id="VOResultMap" type="com.csu.loop.vo.DonationVO">
+        <id column="id" property="id"/>
+        <result column="item_id" property="itemId"/>
+        <result column="item_title" property="itemTitle"/>
+        <result column="cover_url" property="coverUrl"/>
+        <result column="donor_id" property="donorId"/>
+        <result column="donor_name" property="donorName"/>
+        <result column="club_id" property="clubId"/>
+        <result column="club_name" property="clubName"/>
+        <result column="audit_status" property="auditStatus"/>
+        <result column="audit_remark" property="auditRemark"/>
+        <result column="certificate_no" property="certificateNo"/>
+        <result column="claim_status" property="claimStatus"/>
+        <result column="claimer_id" property="claimerId"/>
+        <result column="claim_time" property="claimTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 联表列清单：前缀显式，避免三个表的同名列冲突 -->
+    <sql id="VO_Column_List">
+        d.`id`, d.`item_id`, i.`title` AS item_title, i.`cover_url`,
+        d.`donor_id`, u.`real_name` AS donor_name,
+        d.`club_id`, c.`real_name` AS club_name,
+        d.`audit_status`, d.`audit_remark`, d.`certificate_no`,
+        d.`claim_status`, d.`claimer_id`, d.`claim_time`,
+        d.`create_time`, d.`update_time`
+    </sql>
+
+    <sql id="VO_Join">
+        FROM `donation` d
+        LEFT JOIN `item` i ON d.`item_id` = i.`id`
+        LEFT JOIN `user` u ON d.`donor_id` = u.`id`
+        LEFT JOIN `user` c ON d.`club_id` = c.`id`
+    </sql>
+
+    <select id="selectVOById" resultMap="VOResultMap">
+        SELECT <include refid="VO_Column_List"/>
+        <include refid="VO_Join"/>
+        WHERE d.`id` = #{id}
+    </select>
+
+    <select id="selectPageVO" resultMap="VOResultMap">
+        SELECT <include refid="VO_Column_List"/>
+        <include refid="VO_Join"/>
+        <where>
+            <if test="clubId != null">AND d.`club_id` = #{clubId}</if>
+            <if test="auditStatus != null">AND d.`audit_status` = #{auditStatus}</if>
+            <if test="claimStatus != null">AND d.`claim_status` = #{claimStatus}</if>
+            <if test="donorId != null">AND d.`donor_id` = #{donorId}</if>
+        </where>
+        ORDER BY d.`id` DESC
+    </select>
+
+    <!-- 进行中的捐赠（待审核/已通过）计数，防重复申请 -->
+    <select id="countActiveByItem" resultType="int">
+        SELECT COUNT(*)
+        FROM `donation`
+        WHERE `item_id` = #{itemId}
+          AND `audit_status` IN (0, 1)
+    </select>
+
+    <!-- 凭证号去重校验 -->
+    <select id="countByCertificateNo" resultType="int">
+        SELECT COUNT(*)
+        FROM `donation`
+        WHERE `certificate_no` = #{certificateNo}
+    </select>
+
+</mapper>

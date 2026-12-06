@@ -1,0 +1,67 @@
+# ======================================================================
+#  开发环境配置（spring.profiles.active=dev）
+#  特点：连本机服务、打印详细 SQL 日志、允许调试端点。
+#  本文件含明文密码，仅用于本地开发，不要提交到公开仓库或用于生产。
+# ======================================================================
+
+spring:
+  # --------------------------- 数据源（MySQL 8.0） ---------------------------
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 连接串参数说明：
+    #   useUnicode/characterEncoding  中文不乱码
+    #   useSSL=false                  本地开发不走 SSL，免去证书配置
+    #   serverTimezone=Asia/Shanghai  时区与服务器一致，避免时间相差 8 小时
+    #   allowPublicKeyRetrieval=true  MySQL 8 默认 caching_sha2 认证在非 SSL 下需要它
+    #   rewriteBatchedStatements=true 批量插入时合并成一条 SQL，性能提升明显
+    url: jdbc:mysql://localhost:3306/campus_loop?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    username: root
+    # TODO 改成你本机 MySQL 的密码
+    password: 123456
+    # 使用 HikariCP 连接池（Spring Boot 默认，性能好、配置少）
+    hikari:
+      # 连接池最大连接数，按并发量调；太大会拖垮数据库
+      maximum-pool-size: 10
+      # 最小空闲连接，保持一定数量的长连接，避免每次请求都新建
+      minimum-idle: 5
+      # 从池里拿连接的最长等待时间（毫秒），超时抛异常而不是无限卡住
+      connection-timeout: 30000
+      # 空闲连接存活时间（毫秒），到期回收
+      idle-timeout: 600000
+      # 连接最大寿命（毫秒），比数据库的 wait_timeout 小，防止拿到已被服务端断开的连接
+      max-lifetime: 1800000
+      # 连接有效性检测语句
+      connection-test-query: SELECT 1
+
+  # --------------------------- Redis 7 ---------------------------
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      # 本地 Redis 一般没设密码，有密码就填在这里
+      password:
+      # 逻辑数据库编号 0-15，不同项目用不同库可以避免 key 冲突
+      database: 0
+      # 连接超时（毫秒）
+      timeout: 3000
+      # Lettuce 连接池（需要额外引入 commons-pool2 才生效）
+      lettuce:
+        pool:
+          max-active: 8     # 最大连接数
+          max-idle: 8       # 最大空闲连接
+          min-idle: 0       # 最小空闲连接
+          max-wait: 3000    # 拿连接的最长等待时间（毫秒）
+
+# --------------------------- 日志级别 ---------------------------
+# MyBatis 的 log-impl 已在 application.yml 里指定为 slf4j，
+# 这里通过日志级别决定哪个包输出 SQL。
+logging:
+  level:
+    # 本项目用 debug，能看到自己代码里的调试日志
+    com.csu.loop: debug
+    # 打印 Mapper 执行的 SQL 及参数（配合 mybatis 的 Slf4jImpl 使用）
+    com.csu.loop.mapper: debug
+    # Spring Security 的过滤器链日志，排查 401/403 时很有用
+    org.springframework.security: debug
+    # 关掉 Spring 内部的 debug 刷屏
+    org.springframework: info

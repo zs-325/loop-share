@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.loop.mapper.ActivityJoinMapper">
+
+    <!-- 显式映射：column -> property，不依赖隐式驼峰 -->
+    <resultMap id="BaseResultMap" type="com.csu.loop.entity.ActivityJoin">
+        <id column="id" property="id"/>
+        <result column="activity_id" property="activityId"/>
+        <result column="user_id" property="userId"/>
+        <result column="join_time" property="joinTime"/>
+    </resultMap>
+
+    <!-- 显式列清单，禁止 select * -->
+    <sql id="Base_Column_List">
+        `id`, `activity_id`, `user_id`, `join_time`
+    </sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `activity_join`
+        WHERE `id` = #{id}
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `activity_join`
+        <where>
+            <if test="activityId != null">AND `activity_id` = #{activityId}</if>
+            <if test="userId != null">AND `user_id` = #{userId}</if>
+            <if test="joinTime != null">AND `join_time` = #{joinTime}</if>
+        </where>
+    </select>
+
+    <insert id="insert" parameterType="com.csu.loop.entity.ActivityJoin"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `activity_join` (
+            `activity_id`, `user_id`, `join_time`
+        ) VALUES (
+            #{activityId}, #{userId}, #{joinTime}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.loop.entity.ActivityJoin">
+        UPDATE `activity_join`
+        <set>
+            <if test="activityId != null">`activity_id` = #{activityId},</if>
+            <if test="userId != null">`user_id` = #{userId},</if>
+            <if test="joinTime != null">`join_time` = #{joinTime},</if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `activity_join` WHERE `id` = #{id}
+    </delete>
+
+</mapper>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.loop.mapper.StatDailyMapper">
+
+    <!-- 显式映射：column -> property，不依赖隐式驼峰 -->
+    <resultMap id="BaseResultMap" type="com.csu.loop.entity.StatDaily">
+        <id column="id" property="id"/>
+        <result column="stat_date" property="statDate"/>
+        <result column="campus" property="campus"/>
+        <result column="publish_count" property="publishCount"/>
+        <result column="order_count" property="orderCount"/>
+        <result column="finish_count" property="finishCount"/>
+        <result column="donation_count" property="donationCount"/>
+        <result column="no_show_count" property="noShowCount"/>
+        <result column="active_user_count" property="activeUserCount"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 显式列清单，禁止 select * -->
+    <sql id="Base_Column_List">
+        `id`, `stat_date`, `campus`, `publish_count`, `order_count`, `finish_count`, `donation_count`, `no_show_count`, `active_user_count`, `create_time`
+    </sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `stat_daily`
+        WHERE `id` = #{id}
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `stat_daily`
+        <where>
+            <if test="statDate != null">AND `stat_date` = #{statDate}</if>
+            <if test="campus != null and campus != ''">AND `campus` = #{campus}</if>
+            <if test="publishCount != null">AND `publish_count` = #{publishCount}</if>
+            <if test="orderCount != null">AND `order_count` = #{orderCount}</if>
+            <if test="finishCount != null">AND `finish_count` = #{finishCount}</if>
+            <if test="donationCount != null">AND `donation_count` = #{donationCount}</if>
+            <if test="noShowCount != null">AND `no_show_count` = #{noShowCount}</if>
+            <if test="activeUserCount != null">AND `active_user_count` = #{activeUserCount}</if>
+            <if test="createTime != null">AND `create_time` = #{createTime}</if>
+        </where>
+    </select>
+
+    <insert id="insert" parameterType="com.csu.loop.entity.StatDaily"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `stat_daily` (
+            `stat_date`, `campus`, `publish_count`, `order_count`, `finish_count`, `donation_count`, `no_show_count`, `active_user_count`, `create_time`
+        ) VALUES (
+            #{statDate}, #{campus}, #{publishCount}, #{orderCount}, #{finishCount}, #{donationCount}, #{noShowCount}, #{activeUserCount}, #{createTime}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.loop.entity.StatDaily">
+        UPDATE `stat_daily`
+        <set>
+            <if test="statDate != null">`stat_date` = #{statDate},</if>
+            <if test="campus != null">`campus` = #{campus},</if>
+            <if test="publishCount != null">`publish_count` = #{publishCount},</if>
+            <if test="orderCount != null">`order_count` = #{orderCount},</if>
+            <if test="finishCount != null">`finish_count` = #{finishCount},</if>
+            <if test="donationCount != null">`donation_count` = #{donationCount},</if>
+            <if test="noShowCount != null">`no_show_count` = #{noShowCount},</if>
+            <if test="activeUserCount != null">`active_user_count` = #{activeUserCount},</if>
+            <if test="createTime != null">`create_time` = #{createTime},</if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `stat_daily` WHERE `id` = #{id}
+    </delete>
+
+</mapper>

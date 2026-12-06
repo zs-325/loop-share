@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.loop.mapper.ItemImageMapper">
+
+    <!-- 显式映射：column -> property，不依赖隐式驼峰 -->
+    <resultMap id="BaseResultMap" type="com.csu.loop.entity.ItemImage">
+        <id column="id" property="id"/>
+        <result column="item_id" property="itemId"/>
+        <result column="img_url" property="imgUrl"/>
+        <result column="sort_no" property="sortNo"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 显式列清单，禁止 select * -->
+    <sql id="Base_Column_List">
+        `id`, `item_id`, `img_url`, `sort_no`, `create_time`
+    </sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `item_image`
+        WHERE `id` = #{id}
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `item_image`
+        <where>
+            <if test="itemId != null">AND `item_id` = #{itemId}</if>
+            <if test="imgUrl != null and imgUrl != ''">AND `img_url` = #{imgUrl}</if>
+            <if test="sortNo != null">AND `sort_no` = #{sortNo}</if>
+            <if test="createTime != null">AND `create_time` = #{createTime}</if>
+        </where>
+    </select>
+
+    <insert id="insert" parameterType="com.csu.loop.entity.ItemImage"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `item_image` (
+            `item_id`, `img_url`, `sort_no`, `create_time`
+        ) VALUES (
+            #{itemId}, #{imgUrl}, #{sortNo}, #{createTime}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.loop.entity.ItemImage">
+        UPDATE `item_image`
+        <set>
+            <if test="itemId != null">`item_id` = #{itemId},</if>
+            <if test="imgUrl != null">`img_url` = #{imgUrl},</if>
+            <if test="sortNo != null">`sort_no` = #{sortNo},</if>
+            <if test="createTime != null">`create_time` = #{createTime},</if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `item_image` WHERE `id` = #{id}
+    </delete>
+
+    <!-- 编辑物品时先清空该物品全部图片，再重新落盘 -->
+    <delete id="deleteByItemId">
+        DELETE FROM `item_image` WHERE `item_id` = #{itemId}
+    </delete>
+
+</mapper>

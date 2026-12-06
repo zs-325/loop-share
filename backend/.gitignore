@@ -1,0 +1,32 @@
+# ---------- 编译产物 ----------
+target/
+*.class
+*.jar
+*.war
+!.mvn/wrapper/maven-wrapper.jar
+
+# ---------- IDE ----------
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+
+# ---------- 日志与临时文件 ----------
+logs/
+*.log
+*.log.gz
+
+# ---------- 上传文件（运行期生成，不入库） ----------
+upload/
+
+# ---------- 系统文件 ----------
+.DS_Store
+Thumbs.db
+
+# ---------- 本地覆盖的敏感配置 ----------
+# 如果你把数据库密码写进了 application-local.yml，不要提交
+src/main/resources/application-local.yml

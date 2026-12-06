@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Logback 日志配置。
+
+  文件名必须是 logback-spring.xml（而不是 logback.xml）：
+  只有带 -spring 后缀的才会被 Spring Boot 加载，才能用
+  <springProfile> / <springProperty> 这两个扩展标签。
+
+  落盘策略：按「天」+「大小」双维度滚动，既控制单文件体积，
+  也方便按日期找历史日志。
+-->
+<configuration scan="true" scanPeriod="60 seconds">
+
+    <!-- 从 application.yml 读取应用名，让日志文件名和配置保持一致，不用两处维护 -->
+    <springProperty scope="context" name="APP_NAME" source="spring.application.name" defaultValue="loop-share-backend"/>
+    <!-- 日志根目录，对应 application.yml 里的 logging.file.path -->
+    <springProperty scope="context" name="LOG_PATH" source="logging.file.path" defaultValue="./logs"/>
+
+    <!-- ==================== 输出格式 ==================== -->
+    <!-- 控制台格式：彩色 + 精简，只留时间、级别、线程、类名、消息 -->
+    <property name="CONSOLE_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %highlight(%-5level) [%thread] %cyan(%logger{36}) - %msg%n"/>
+    <!-- 文件格式：不带颜色转义符（ANSI 码写进文件是乱码），字段更全便于排查 -->
+    <property name="FILE_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [%X{traceId:-}] %logger{50} - %msg%n"/>
+
+    <!-- ==================== 控制台 appender（所有环境都用） ==================== -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <!-- 控制台强制 UTF-8，避免 Windows 默认 GBK 把中文日志变成乱码 -->
+            <charset>UTF-8</charset>
+            <pattern>${CONSOLE_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- ==================================================================
+         开发环境（dev）：只打控制台，级别放宽到 DEBUG，方便看 SQL 和调试日志。
+         注意：文件类 appender 都声明在下面的 prod 段里，dev 段不引用它们，
+         否则 logback 启动时会报 "Appender named [xxx] not referenced" 的 WARN。
+         ================================================================== -->
+    <springProfile name="dev">
+        <logger name="com.csu.loop" level="DEBUG"/>
+        <!-- Mapper 包设为 DEBUG 才能看到 MyBatis 执行的 SQL -->
+        <logger name="com.csu.loop.mapper" level="DEBUG"/>
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+    </springProfile>
+
+    <!-- ==================================================================
+         生产环境（prod）：文件输出为主，控制台保留（容器里控制台日志也会被采集）。
+         ================================================================== -->
+    <springProfile name="prod">
+
+        <!-- ==== 全量日志文件：记录 info 及以上，作为排查问题的兜底 ==== -->
+        <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <file>${LOG_PATH}/${APP_NAME}.log</file>
+            <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                <!-- 文件名带日期和序号，%i 用于同一天内因体积超限而切分的情况 -->
+                <fileNamePattern>${LOG_PATH}/archive/${APP_NAME}-%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+                <!-- 单个文件最大 100MB，超了切新文件 -->
+                <maxFileSize>100MB</maxFileSize>
+                <!-- 保留 30 天，更早的自动删除，防止磁盘被写满 -->
+                <maxHistory>30</maxHistory>
+                <!-- 所有归档文件的总大小上限，超过就删最老的 -->
+                <totalSizeCap>3GB</totalSizeCap>
+            </rollingPolicy>
+            <encoder>
+                <charset>UTF-8</charset>
+                <pattern>${FILE_PATTERN}</pattern>
+            </encoder>
+        </appender>
+
+        <!-- ==== 错误日志单独一个文件：值班时直接看这个，不用在全量日志里翻 ==== -->
+        <appender name="ERROR_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <file>${LOG_PATH}/${APP_NAME}-error.log</file>
+            <filter class="ch.qos.logback.classic.filter.LevelFilter">
+                <level>ERROR</level>
+                <onMatch>ACCEPT</onMatch>     <!-- 是 ERROR 才收下 -->
+                <onMismatch>DENY</onMismatch> <!-- 不是 ERROR 一律丢弃 -->
+            </filter>
+            <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                <fileNamePattern>${LOG_PATH}/archive/${APP_NAME}-error-%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+                <maxFileSize>50MB</maxFileSize>
+                <maxHistory>60</maxHistory>   <!-- 错误日志留久一点，方便事后复盘 -->
+                <totalSizeCap>1GB</totalSizeCap>
+            </rollingPolicy>
+            <encoder>
+                <charset>UTF-8</charset>
+                <pattern>${FILE_PATTERN}</pattern>
+            </encoder>
+        </appender>
+
+        <!-- ==== 异步包装：日志写盘是磁盘 IO，放业务线程里会拖慢响应。
+                 交给独立线程后，队列满时丢弃低级别日志，优先保业务。 ==== -->
+        <appender name="ASYNC_FILE" class="ch.qos.logback.classic.AsyncAppender">
+            <!-- 队列容量，默认 256，高并发下容易丢日志，调到 4096 -->
+            <queueSize>4096</queueSize>
+            <!-- 队列剩 20% 时开始丢弃 TRACE/DEBUG/INFO，只保留 WARN/ERROR -->
+            <discardingThreshold>20</discardingThreshold>
+            <!-- 队列满时不阻塞业务线程，宁可丢日志也不拖慢接口 -->
+            <neverBlock>true</neverBlock>
+            <appender-ref ref="FILE"/>
+        </appender>
+
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="ASYNC_FILE"/>
+            <appender-ref ref="ERROR_FILE"/>
+        </root>
+    </springProfile>
+
+    <!-- ==================================================================
+         兜底：没指定 dev / prod 时，只打控制台，保证日志一定有地方输出。
+         ================================================================== -->
+    <springProfile name="!dev &amp; !prod">
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+    </springProfile>
+
+</configuration>

@@ -1,0 +1,51 @@
+# ======================================================================
+#  生产环境配置（spring.profiles.active=prod）
+#  与 dev 的关键差异：
+#    1. 敏感信息全部走「环境变量」，不写死在文件里；
+#    2. SQL 日志关闭，日志级别收紧到 info/warn；
+#    3. 连接池调大，要求走 SSL 连接。
+# ======================================================================
+
+spring:
+  # --------------------------- 数据源（MySQL 8.0） ---------------------------
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # ${DB_HOST:localhost} 语法：优先读环境变量 DB_HOST，读不到才用冒号后的默认值。
+    # 这样同一份 jar 在不同环境部署，只改环境变量即可，不用重新打包。
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:campus_loop}?useUnicode=true&characterEncoding=utf8&useSSL=true&serverTimezone=Asia/Shanghai&rewriteBatchedStatements=true
+    username: ${DB_USERNAME:root}
+    # 生产环境密码必须来自环境变量，这里的空默认值是为了让配置不启动就报错
+    password: ${DB_PASSWORD:}
+    hikari:
+      # 生产并发更高，池子开大些；具体数值要结合数据库 max_connections 来定
+      maximum-pool-size: 50
+      minimum-idle: 10
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-test-query: SELECT 1
+
+  # --------------------------- Redis 7 ---------------------------
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: 0
+      timeout: 3000
+      lettuce:
+        pool:
+          max-active: 32
+          max-idle: 16
+          min-idle: 4
+          max-wait: 3000
+
+# --------------------------- 日志级别 ---------------------------
+logging:
+  level:
+    # 生产只留 info 以上，避免日志把磁盘写满
+    root: info
+    com.csu.loop: info
+    # 压住 SQL 日志（log-impl 仍指向 slf4j，靠级别控制不输出）
+    com.csu.loop.mapper: info
+    org.springframework: warn

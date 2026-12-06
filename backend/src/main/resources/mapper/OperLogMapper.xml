@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.loop.mapper.OperLogMapper">
+
+    <!-- 显式映射：column -> property，不依赖隐式驼峰 -->
+    <resultMap id="BaseResultMap" type="com.csu.loop.entity.OperLog">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="role" property="role"/>
+        <result column="oper_type" property="operType"/>
+        <result column="oper_desc" property="operDesc"/>
+        <result column="oper_time" property="operTime"/>
+        <result column="ip_address" property="ipAddress"/>
+    </resultMap>
+
+    <!-- 显式列清单，禁止 select * -->
+    <sql id="Base_Column_List">
+        `id`, `user_id`, `user_name`, `role`, `oper_type`, `oper_desc`, `oper_time`, `ip_address`
+    </sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `oper_log`
+        WHERE `id` = #{id}
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `oper_log`
+        <where>
+            <if test="userId != null">AND `user_id` = #{userId}</if>
+            <if test="userName != null and userName != ''">AND `user_name` = #{userName}</if>
+            <if test="role != null and role != ''">AND `role` = #{role}</if>
+            <if test="operType != null and operType != ''">AND `oper_type` = #{operType}</if>
+            <if test="operDesc != null and operDesc != ''">AND `oper_desc` = #{operDesc}</if>
+            <if test="operTime != null">AND `oper_time` = #{operTime}</if>
+            <if test="ipAddress != null and ipAddress != ''">AND `ip_address` = #{ipAddress}</if>
+        </where>
+    </select>
+
+    <insert id="insert" parameterType="com.csu.loop.entity.OperLog"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `oper_log` (
+            `user_id`, `user_name`, `role`, `oper_type`, `oper_desc`, `oper_time`, `ip_address`
+        ) VALUES (
+            #{userId}, #{userName}, #{role}, #{operType}, #{operDesc}, #{operTime}, #{ipAddress}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.loop.entity.OperLog">
+        UPDATE `oper_log`
+        <set>
+            <if test="userId != null">`user_id` = #{userId},</if>
+            <if test="userName != null">`user_name` = #{userName},</if>
+            <if test="role != null">`role` = #{role},</if>
+            <if test="operType != null">`oper_type` = #{operType},</if>
+            <if test="operDesc != null">`oper_desc` = #{operDesc},</if>
+            <if test="operTime != null">`oper_time` = #{operTime},</if>
+            <if test="ipAddress != null">`ip_address` = #{ipAddress},</if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `oper_log` WHERE `id` = #{id}
+    </delete>
+
+</mapper>

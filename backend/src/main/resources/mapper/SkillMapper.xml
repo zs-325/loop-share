@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.loop.mapper.SkillMapper">
+
+    <!-- 显式映射：column -> property，不依赖隐式驼峰 -->
+    <resultMap id="BaseResultMap" type="com.csu.loop.entity.Skill">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="skill_name" property="skillName"/>
+        <result column="skill_type" property="skillType"/>
+        <result column="level" property="level"/>
+        <result column="description" property="description"/>
+        <result column="expect_skill" property="expectSkill"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 显式列清单，禁止 select * -->
+    <sql id="Base_Column_List">
+        `id`, `user_id`, `skill_name`, `skill_type`, `level`, `description`, `expect_skill`, `status`, `create_time`
+    </sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `skill`
+        WHERE `id` = #{id}
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `skill`
+        <where>
+            <if test="userId != null">AND `user_id` = #{userId}</if>
+            <if test="skillName != null and skillName != ''">AND `skill_name` LIKE CONCAT('%', #{skillName}, '%')</if>
+            <if test="skillType != null">AND `skill_type` = #{skillType}</if>
+            <if test="level != null and level != ''">AND `level` = #{level}</if>
+            <if test="description != null and description != ''">AND `description` = #{description}</if>
+            <if test="expectSkill != null and expectSkill != ''">AND `expect_skill` = #{expectSkill}</if>
+            <if test="status != null">AND `status` = #{status}</if>
+            <if test="createTime != null">AND `create_time` = #{createTime}</if>
+        </where>
+        ORDER BY `create_time` DESC, `id` DESC
+    </select>
+
+    <insert id="insert" parameterType="com.csu.loop.entity.Skill"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `skill` (
+            `user_id`, `skill_name`, `skill_type`, `level`, `description`, `expect_skill`, `status`, `create_time`
+        ) VALUES (
+            #{userId}, #{skillName}, #{skillType}, #{level}, #{description}, #{expectSkill}, #{status}, #{createTime}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.loop.entity.Skill">
+        UPDATE `skill`
+        <set>
+            <if test="userId != null">`user_id` = #{userId},</if>
+            <if test="skillName != null">`skill_name` = #{skillName},</if>
+            <if test="skillType != null">`skill_type` = #{skillType},</if>
+            <if test="level != null">`level` = #{level},</if>
+            <if test="description != null">`description` = #{description},</if>
+            <if test="expectSkill != null">`expect_skill` = #{expectSkill},</if>
+            <if test="status != null">`status` = #{status},</if>
+            <if test="createTime != null">`create_time` = #{createTime},</if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `skill` WHERE `id` = #{id}
+    </delete>
+
+    <!-- 某用户某类型下的有效技能数（status=1），用于「同类最多 3 条」上限判定 -->
+    <select id="countByUserAndType" resultType="int">
+        SELECT COUNT(*)
+        FROM `skill`
+        WHERE `user_id` = #{userId}
+          AND `skill_type` = #{skillType}
+          AND `status` = 1
+    </select>
+
+</mapper>

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.loop.mapper.ItemMapper">
+
+    <!-- 显式映射：column -> property，不依赖隐式驼峰 -->
+    <resultMap id="BaseResultMap" type="com.csu.loop.entity.Item">
+        <id column="id" property="id"/>
+        <result column="owner_id" property="ownerId"/>
+        <result column="title" property="title"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="condition_level" property="conditionLevel"/>
+        <result column="trade_mode" property="tradeMode"/>
+        <result column="expect_item" property="expectItem"/>
+        <result column="price" property="price"/>
+        <result column="daily_rent" property="dailyRent"/>
+        <result column="max_rent_days" property="maxRentDays"/>
+        <result column="campus" property="campus"/>
+        <result column="trade_place" property="tradePlace"/>
+        <result column="description" property="description"/>
+        <result column="cover_url" property="coverUrl"/>
+        <result column="status" property="status"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 显式列清单，禁止 select * -->
+    <sql id="Base_Column_List">
+        `id`, `owner_id`, `title`, `category_id`, `condition_level`, `trade_mode`, `expect_item`, `price`, `daily_rent`, `max_rent_days`, `campus`, `trade_place`, `description`, `cover_url`, `status`, `view_count`, `is_deleted`, `create_time`, `update_time`
+    </sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `item`
+        WHERE `id` = #{id}
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `item`
+        <where>
+            <if test="ownerId != null">AND `owner_id` = #{ownerId}</if>
+            <if test="title != null and title != ''">AND `title` = #{title}</if>
+            <if test="categoryId != null">AND `category_id` = #{categoryId}</if>
+            <if test="conditionLevel != null and conditionLevel != ''">AND `condition_level` = #{conditionLevel}</if>
+            <if test="tradeMode != null and tradeMode != ''">AND `trade_mode` = #{tradeMode}</if>
+            <if test="expectItem != null and expectItem != ''">AND `expect_item` = #{expectItem}</if>
+            <if test="price != null">AND `price` = #{price}</if>
+            <if test="dailyRent != null">AND `daily_rent` = #{dailyRent}</if>
+            <if test="maxRentDays != null">AND `max_rent_days` = #{maxRentDays}</if>
+            <if test="campus != null and campus != ''">AND `campus` = #{campus}</if>
+            <if test="tradePlace != null and tradePlace != ''">AND `trade_place` = #{tradePlace}</if>
+            <if test="description != null and description != ''">AND `description` = #{description}</if>
+            <if test="coverUrl != null and coverUrl != ''">AND `cover_url` = #{coverUrl}</if>
+            <if test="status != null">AND `status` = #{status}</if>
+            <if test="viewCount != null">AND `view_count` = #{viewCount}</if>
+            <if test="isDeleted != null">AND `is_deleted` = #{isDeleted}</if>
+            <if test="createTime != null">AND `create_time` = #{createTime}</if>
+            <if test="updateTime != null">AND `update_time` = #{updateTime}</if>
+        </where>
+    </select>
+
+    <insert id="insert" parameterType="com.csu.loop.entity.Item"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `item` (
+            `owner_id`, `title`, `category_id`, `condition_level`, `trade_mode`, `expect_item`, `price`, `daily_rent`, `max_rent_days`, `campus`, `trade_place`, `description`, `cover_url`, `status`, `view_count`, `is_deleted`, `create_time`, `update_time`
+        ) VALUES (
+            #{ownerId}, #{title}, #{categoryId}, #{conditionLevel}, #{tradeMode}, #{expectItem}, #{price}, #{dailyRent}, #{maxRentDays}, #{campus}, #{tradePlace}, #{description}, #{coverUrl}, #{status}, #{viewCount}, #{isDeleted}, #{createTime}, #{updateTime}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.loop.entity.Item">
+        UPDATE `item`
+        <set>
+            <if test="ownerId != null">`owner_id` = #{ownerId},</if>
+            <if test="title != null">`title` = #{title},</if>
+            <if test="categoryId != null">`category_id` = #{categoryId},</if>
+            <if test="conditionLevel != null">`condition_level` = #{conditionLevel},</if>
+            <if test="tradeMode != null">`trade_mode` = #{tradeMode},</if>
+            <if test="expectItem != null">`expect_item` = #{expectItem},</if>
+            <if test="price != null">`price` = #{price},</if>
+            <if test="dailyRent != null">`daily_rent` = #{dailyRent},</if>
+            <if test="maxRentDays != null">`max_rent_days` = #{maxRentDays},</if>
+            <if test="campus != null">`campus` = #{campus},</if>
+            <if test="tradePlace != null">`trade_place` = #{tradePlace},</if>
+            <if test="description != null">`description` = #{description},</if>
+            <if test="coverUrl != null">`cover_url` = #{coverUrl},</if>
+            <if test="status != null">`status` = #{status},</if>
+            <if test="viewCount != null">`view_count` = #{viewCount},</if>
+            <if test="isDeleted != null">`is_deleted` = #{isDeleted},</if>
+            <if test="createTime != null">`create_time` = #{createTime},</if>
+            <if test="updateTime != null">`update_time` = #{updateTime},</if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `item` WHERE `id` = #{id}
+    </delete>
+
+    <!-- 同类在售均价：仅统计在售、未删除、价格>0 的样本；编辑时按需排除自身 -->
+    <select id="selectAvgPrice" resultType="java.math.BigDecimal">
+        SELECT AVG(`price`)
+        FROM `item`
+        WHERE `category_id` = #{categoryId}
+          AND `status` = 1
+          AND `is_deleted` = 0
+          AND `price` &gt; 0
+        <if test="excludeId != null">AND `id` != #{excludeId}</if>
+    </select>
+
+    <!-- 同上口径的样本数，用于判断样本是否足够（不足则跳过均价上限校验） -->
+    <select id="countByCategory" resultType="int">
+        SELECT COUNT(*)
+        FROM `item`
+        WHERE `category_id` = #{categoryId}
+          AND `status` = 1
+          AND `is_deleted` = 0
+          AND `price` &gt; 0
+        <if test="excludeId != null">AND `id` != #{excludeId}</if>
+    </select>
+
+    <!-- 某账号在售物品数：待审核/在售/锁定均占名额；编辑时排除自身 -->
+    <select id="countOnSale" resultType="int">
+        SELECT COUNT(*)
+        FROM `item`
+        WHERE `owner_id` = #{ownerId}
+          AND `is_deleted` = 0
+          AND `status` IN (0, 1, 2)
+        <if test="excludeId != null">AND `id` != #{excludeId}</if>
+    </select>
+
+    <!-- 条件更新：from 不匹配则影响 0 行，防并发与越级流转 -->
+    <update id="updateStatus">
+        UPDATE `item`
+        SET `status` = #{to}
+        WHERE `id` = #{id}
+          AND `status` = #{from}
+          AND `is_deleted` = 0
+    </update>
+
+</mapper>
